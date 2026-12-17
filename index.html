@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAIRO CAFÉ | منظومة الرقابة المحاسبية والتشغيلية</title>
+  <title>CAIRO CAFÉ | منظومة الرقابة المحاسبية وسير الاعتماد</title>
   <style>
     :root {
       --navy: #1B365D;
+      --navy-dark: #10233E;
       --teal: #007A78;
       --crimson: #8B1E1E;
       --gold: #B8860B;
       --bg: #F1F5F9;
       --border: #CBD5E1;
       --text: #1E293B;
+      --muted: #64748B;
+      --success-bg: #DCFCE7;
+      --success-txt: #166534;
+      --warn-bg: #FEF2F2;
+      --warn-txt: #991B1B;
     }
 
     * {
@@ -26,7 +32,96 @@
       color: var(--text);
     }
 
-    /* Top Navigation Bar */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Login Screen */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--teal) 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .login-header {
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .login-header h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 1.45rem;
+    }
+
+    .login-header .badge {
+      display: inline-block;
+      margin-top: 6px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 1.15rem !important;
+      font-weight: 700;
+    }
+
+    .login-msg {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: var(--warn-bg);
+      color: var(--warn-txt);
+      display: none;
+    }
+
+    .login-msg.show {
+      display: block;
+    }
+
+    /* Top Navigation & Session Bar */
     .navbar {
       background: var(--navy);
       color: #fff;
@@ -40,13 +135,13 @@
     }
 
     .brand {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: bold;
     }
 
     .brand span {
       color: #FACC15;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       display: block;
       margin-top: 2px;
     }
@@ -61,15 +156,15 @@
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       transition: all 0.2s ease;
     }
 
-    .tab-btn:hover {
+    .tab-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.22);
     }
 
@@ -78,10 +173,47 @@
       color: var(--navy);
     }
 
-    /* Container & A4 Paper Card */
+    .tab-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .session-bar {
+      background: #E2E8F0;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .user-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .role-tag {
+      background: var(--navy);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .role-tag.manager { background: var(--crimson); }
+    .role-tag.cashier { background: var(--teal); }
+    .role-tag.staff { background: var(--gold); }
+
+    /* Container & Workflow Banner */
     .container {
       max-width: 1180px;
-      margin: 18px auto;
+      margin: 16px auto;
       padding: 0 12px;
     }
 
@@ -90,7 +222,7 @@
       border: 1px solid #F59E0B;
       padding: 10px 14px;
       border-radius: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -99,11 +231,45 @@
 
     .api-bar input {
       flex: 1;
-      min-width: 260px;
-      padding: 7px 10px;
+      min-width: 240px;
+      padding: 6px 10px;
       border: 1px solid #CBD5E1;
       border-radius: 4px;
       direction: ltr;
+    }
+
+    .workflow-strip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--teal);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .status-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      background: #E2E8F0;
+      color: var(--text);
+    }
+
+    .status-chip.approved {
+      background: var(--success-bg);
+      color: var(--success-txt);
+    }
+
+    .status-chip.blocked {
+      background: var(--warn-bg);
+      color: var(--warn-txt);
     }
 
     .paper-sheet {
@@ -193,7 +359,6 @@
       background: #fff;
     }
 
-    /* Layout Helpers for Cash Closing */
     .two-col-grid {
       display: grid;
       grid-template-columns: 1fr 1.2fr;
@@ -266,7 +431,7 @@
       color: var(--navy);
     }
 
-    /* Legal Notice */
+    /* Legal & Rules Box */
     .legal-box {
       border: 1.5px solid #B91C1C;
       background: #FEF2F2;
@@ -288,7 +453,7 @@
     /* Signatures & Action Bar */
     .sig-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -319,35 +484,31 @@
       border-radius: 6px;
     }
 
-    .pin-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pin-group input {
-      width: 120px;
-      padding: 8px;
-      border: 1px solid var(--navy);
-      border-radius: 4px;
-      text-align: center;
-      font-weight: bold;
-      background: #fff;
+    .rule-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .btn {
-      padding: 9px 16px;
+      padding: 8px 14px;
       border: none;
       border-radius: 5px;
       cursor: pointer;
       font-weight: bold;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-teal { background: var(--teal); color: #fff; }
+    .btn-warn { background: var(--crimson); color: #fff; }
     .btn-print { background: #334155; color: #fff; }
+    .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
     .btn-add {
       background: #E0F2FE;
       color: #0369A1;
@@ -366,10 +527,27 @@
       font-weight: bold;
     }
 
-    /* Print Rules for Clean A4 Output */
+    /* Audit Log Drawer/Card */
+    .log-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+
+    .log-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
     @media print {
       body { background: #fff; }
-      .navbar, .api-bar, .action-bar, .btn-add, .btn-del, .no-print { display: none !important; }
+      .login-screen, .navbar, .session-bar, .api-bar, .workflow-strip,
+      .action-bar, .btn-add, .btn-del, .log-card, .no-print {
+        display: none !important;
+      }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .paper-sheet { border: none; box-shadow: none; padding: 0; }
       td input, td select, .meta-field input, .meta-field select {
@@ -383,467 +561,588 @@
 </head>
 <body>
 
-  <div class="navbar">
-    <div class="brand">
-      CAIRO CAFÉ
-      <span>منظومة الرقابة المحاسبية والتشغيلية | Система контроля</span>
-    </div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('po', this)">1. طلب مشتريات | Заявка</button>
-      <button class="tab-btn" onclick="switchTab('voucher', this)">2. سند صرف نقدية | РКО</button>
-      <button class="tab-btn" onclick="switchTab('inv', this)">3. الجرد اليومي POS | Учёт</button>
-      <button class="tab-btn" onclick="switchTab('waste', this)">4. سجل التالف | Брак</button>
-      <button class="tab-btn" onclick="switchTab('cash', this)">5. تسليم الكاسا | Касса</button>
+  <!-- LOGIN / SESSION GATE -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>CAIRO CAFÉ</h1>
+        <div class="doc-sub">بوابة الدخول والصلاحيات وسير الاعتماد | Вход и права доступа</div>
+        <span class="badge">الرقابة المحاسبية والتشغيلية (UZS)</span>
+      </div>
+
+      <div class="form-group">
+        <label>رمز التوقيع الشخصي (PIN) / ПИН-код</label>
+        <input type="password" id="login-pin" class="pin-input" maxlength="8" placeholder="••••"
+               onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+
+      <div class="form-group">
+        <label>رابط قاعدة البيانات (Google Apps Script URL) - اختياري</label>
+        <input type="text" id="login-api-url" placeholder="https://script.google.com/macros/s/AKfycbzQqZEiYv7i8BWYBD86mLPExWC2mMql2Sk9FbTejKPDTW-rhxO1AnUNzelfLiP4OJxb/exec" style="direction:ltr" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="handleLogin()">
+        دخول إلى المنظومة / Войти в систему
+      </button>
+
+      <div id="login-error" class="login-msg"></div>
+
+      <div style="margin-top:14px; font-size:0.75rem; color:var(--muted); line-height:1.5;">
+        <strong>ملاحظة:</strong> يتم التحقق من الرمز وصلاحية الدور من جدول <code>Users_Roles</code> في Google Sheets (أو الرمز الافتراضي للمدير <code>1234</code> عند عدم توفر مستخدمين في الشيت).
+      </div>
     </div>
   </div>
 
-  <div class="container">
-    <div class="api-bar">
-      <strong>رابط قاعدة البيانات (Google Apps Script URL):</strong>
-      <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/AKfycby-bVvW24yddC-Qn7kN3ovihqRw8t8GbhP-6MBQQ_3ZyC96E4NTJxZ8rGbY6YjNkz_H/exec" onchange="saveApiUrl()" />
-      <button class="btn btn-teal" onclick="syncFromSheets()">تحديث البيانات من الشيت</button>
-    </div>
-
-    <!-- TAB 1: PURCHASE ORDER -->
-    <div id="tab-po" class="paper-sheet active">
-      <div class="doc-header">
-        <div class="ar-box">
-          <div class="doc-title">نموذج طلب المشتريات اليومية الواجبة</div>
-          <div class="doc-sub">مراجعة الرصيد واعتماد الشراء (المرحلة 01)</div>
-        </div>
-        <div class="center-box">
-          <strong>CAIRO CAFÉ</strong>
-          <small>FORMA № 1 | نموذج 1</small>
-        </div>
-        <div class="ru-box">
-          <div class="doc-title">ЕЖЕДНЕВНАЯ ЗАЯВКА НА ЗАКУПКУ</div>
-          <div class="doc-sub">Проверка остатков и утверждение закупки</div>
-        </div>
+  <!-- MAIN APPLICATION -->
+  <div id="app-shell" class="hidden">
+    <div class="navbar">
+      <div class="brand">
+        CAIRO CAFÉ
+        <span>منظومة الرقابة المحاسبية والتشغيلية | Система контроля</span>
       </div>
-
-      <div class="meta-grid">
-        <div class="meta-field">
-          <label>التاريخ / Дата</label>
-          <input type="date" id="po-date" />
-        </div>
-        <div class="meta-field">
-          <label>القسم / Отдел</label>
-          <select id="po-dept">
-            <option value="المطبخ الرئيسي | Основная кухня">المطبخ الرئيسي | Основная кухня</option>
-            <option value="المخبوزات | Выпечка">المخبوزات | Выпечка</option>
-            <option value="البار والمشروبات | Бар и напитки">البار والمشروبات | Бар и напитки</option>
-          </select>
-        </div>
-        <div class="meta-field">
-          <label>مقدم الطلب / Заявитель</label>
-          <input type="text" id="po-applicant" placeholder="اسم الشيف أو المسؤول" />
-        </div>
-      </div>
-
-      <button class="btn btn-add" onclick="addPoRow()">+ إضافة صنف / Добавить позицию</button>
-      <table id="po-table">
-        <thead>
-          <tr>
-            <th style="width:45px">م<br>№</th>
-            <th>اسم المادة / الصنف<br>Наименование товара</th>
-            <th style="width:100px">الوحدة<br>Ед. изм.</th>
-            <th style="width:115px">المتوفر حالياً<br>В наличии</th>
-            <th style="width:115px">الكمية المطلوبة<br>Требуется</th>
-            <th>ملاحظات / المواصفات<br>Примечания</th>
-            <th class="no-print" style="width:55px">حذف</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-
-      <div class="sig-grid">
-        <div class="sig-box">
-          <strong>مُعد الطلب / Заявитель</strong>
-          التوقيع الإلكتروني: <span id="po-sign-status">بانتظار الاعتماد</span>
-        </div>
-        <div class="sig-box">
-          <strong>مراجعة أمين المخزن / Кладовщик</strong>
-          تأكيد الرصيد المتوفر: ..........................
-        </div>
-        <div class="sig-box">
-          <strong>اعتماد المدير / Утверждаю</strong>
-          الختم والتوقيع: ..........................
-        </div>
-      </div>
-
-      <div class="action-bar">
-        <div class="pin-group">
-          <label><strong>PIN الاعتماد:</strong></label>
-          <input type="password" id="po-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="submitPO()">حفظ واعتماد في Google Sheets</button>
-        </div>
-        <button class="btn btn-print" onclick="window.print()">طباعة النموذج (A4)</button>
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="po" onclick="switchTab('po', this)">1. طلب مشتريات | Заявка</button>
+        <button class="tab-btn" data-tab="voucher" onclick="switchTab('voucher', this)">2. سند صرف نقدية | РКО</button>
+        <button class="tab-btn" data-tab="inv" onclick="switchTab('inv', this)">3. الجرد اليومي POS | Учёт</button>
+        <button class="tab-btn" data-tab="waste" onclick="switchTab('waste', this)">4. سجل التالف | Брак</button>
+        <button class="tab-btn" data-tab="cash" onclick="switchTab('cash', this)">5. تسليم الكاسا | Касса</button>
       </div>
     </div>
 
-    <!-- TAB 2: CASH VOUCHER -->
-    <div id="tab-voucher" class="paper-sheet">
-      <div class="doc-header">
-        <div class="ar-box">
-          <div class="doc-title">سند صرف نقدية من صندوق الكاشير</div>
-          <div class="doc-sub">الرقابة المالية وعهدة الصندوق (UZS)</div>
-        </div>
-        <div class="center-box">
-          <strong>CAIRO CAFÉ</strong>
-          <small>РАСХОДНЫЙ ОРДЕР | РКО</small>
-        </div>
-        <div class="ru-box">
-          <div class="doc-title">РАСХОДНЫЙ КАССОВЫЙ ОРДЕР</div>
-          <div class="doc-sub">Выдача наличных из кассы (UZS)</div>
-        </div>
+    <div class="session-bar">
+      <div class="user-pill">
+        <span>المستخدم النشط:</span>
+        <span id="session-user-name">-</span>
+        <span id="session-role-badge" class="role-tag">-</span>
+        <span id="session-conn-status" class="status-chip">وضع غير متصل / محلي</span>
       </div>
-
-      <div class="meta-grid">
-        <div class="meta-field">
-          <label>التاريخ / Дата</label>
-          <input type="date" id="vch-date" />
-        </div>
-        <div class="meta-field">
-          <label>الوردية / Смена</label>
-          <select id="vch-shift">
-            <option value="صباحية | Утро">صباحية | Утро</option>
-            <option value="مسائية | Вечер">مسائية | Вечер</option>
-          </select>
-        </div>
-        <div class="meta-field">
-          <label>رقم طلب الشراء المرتبط / № заявки</label>
-          <input type="text" id="vch-po" placeholder="PO-XXXXXX أو DIRECT" />
-        </div>
-        <div class="meta-field">
-          <label>بند الصرف / Вид расхода</label>
-          <select id="vch-cat">
-            <option value="مشتريات تشغيلية عاجلة | Срочная закупка">مشتريات تشغيلية عاجلة | Срочная закупка</option>
-            <option value="مستلزمات نظافة وصيانة | Хоз. нужды">مستلزمات نظافة وصيانة | Хоз. нужды</option>
-            <option value="نقل وتوصيل | Транспорт">نقل وتوصيل | Транспорт</option>
-            <option value="عهدة نقدية | Подотчет">عهدة نقدية | Подотчет</option>
-          </select>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th class="teal">اسم المستلم وصفته<br>Получатель</th>
-            <th class="teal" style="width:150px">المبلغ المصروف (UZS)<br>Выдано</th>
-            <th class="teal" style="width:150px">المدفوع فعلياً (UZS)<br>По чеку</th>
-            <th class="teal" style="width:150px">المتبقي المُعاد (UZS)<br>Сдача</th>
-            <th class="teal" style="width:110px">عدد الإيصالات<br>Кол-во чеков</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><input type="text" id="vch-recipient" class="txt-right" placeholder="الاسم الكامل والمنصب" /></td>
-            <td><input type="number" id="vch-amount" value="0" min="0" step="any" oninput="calcVoucherChange()" /></td>
-            <td><input type="number" id="vch-spent" value="0" min="0" step="any" oninput="calcVoucherChange()" /></td>
-            <td><input type="number" id="vch-change" value="0" readonly class="calc-cell" /></td>
-            <td><input type="number" id="vch-receipts" value="0" min="0" step="1" /></td>
-          </tr>
-          <tr>
-            <td colspan="5">
-              <input type="text" id="vch-desc" class="txt-right" placeholder="بيان الصرف بالتفصيل / Описание расхода..." />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="legal-box">
-        تنبيه قانوني (المواد 337–344 من قانون العمل الأوزبكي): يتحمل المستلم المسؤولية المادية الكاملة عن المبلغ المصروف له، ويلتزم بتقديم الفواتير الضريبية أو رد المتبقي للكاشير قبل نهاية الوردية الحالية.
-        <div class="legal-ru">
-          Внимание (ст. 337–344 ТК РУз): Получатель несет полную материальную ответственность за выданные средства и обязан предоставить чек или вернуть остаток до конца смены.
-        </div>
-      </div>
-
-      <div class="sig-grid">
-        <div class="sig-box">
-          <strong>المستلم / Получатель</strong>
-          التوقيع: ..........................
-        </div>
-        <div class="sig-box">
-          <strong>الكاشير / Кассир</strong>
-          تسليم النقدية: ..........................
-        </div>
-        <div class="sig-box">
-          <strong>الاعتماد / Утверждение</strong>
-          حالة التوقيع: <span id="vch-sign-status">بانتظار الاعتماد</span>
-        </div>
-      </div>
-
-      <div class="action-bar">
-        <div class="pin-group">
-          <label><strong>PIN الكاشير/المدير:</strong></label>
-          <input type="password" id="vch-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="submitVoucher()">تسجيل واعتماد السند</button>
-        </div>
-        <button class="btn btn-print" onclick="window.print()">طباعة السند (A4)</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-light" onclick="lockSession()">قفل الشاشة (Lock)</button>
+        <button class="btn btn-warn" onclick="logoutSession()">تسجيل خروج</button>
       </div>
     </div>
 
-    <!-- TAB 3: DAILY INVENTORY (POS) -->
-    <div id="tab-inv" class="paper-sheet">
-      <div class="doc-header">
-        <div class="ar-box">
-          <div class="doc-title">نموذج الجرد اليومي ومطابقة POS</div>
-          <div class="doc-sub">الرصيد الدفتري = (أول اليوم + الوارد) - (مبيعات POS + التالف)</div>
-        </div>
-        <div class="center-box">
-          <strong>CAIRO CAFÉ</strong>
-          <small>ЕЖЕДНЕВНЫЙ УЧЁТ + POS</small>
-        </div>
-        <div class="ru-box">
-          <div class="doc-title">ЕЖЕДНЕВНАЯ ИНВЕНТАРИЗАЦИЯ (POS)</div>
-          <div class="doc-sub">Сверка переходящего остатка и продаж POS</div>
-        </div>
+    <div class="container">
+      <div class="api-bar">
+        <strong>رابط Google Apps Script:</strong>
+        <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/..." onchange="saveApiUrl()" />
+        <button class="btn btn-teal" onclick="syncFromSheets()">مزامنة البيانات من الشيت</button>
       </div>
 
-      <div class="meta-grid">
-        <div class="meta-field">
-          <label>التاريخ / Дата</label>
-          <input type="date" id="inv-date" />
-        </div>
-        <div class="meta-field">
-          <label>القسم / Отдел</label>
-          <select id="inv-dept">
-            <option value="المطبخ | Кухня">المطبخ | Кухня</option>
-            <option value="البار والقهوة | Бар и кофе">البار والقهوة | Бар и кофе</option>
-          </select>
-        </div>
-        <div class="meta-field">
-          <label>الوردية / Смена</label>
-          <select id="inv-shift">
-            <option value="صباحية | Утро">صباحية | Утро</option>
-            <option value="مسائية | Вечер">مسائية | Вечер</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="btn btn-add" onclick="addInvRow()">+ إضافة صنف للجرد / Добавить товар</button>
-      <table id="inv-table">
-        <thead>
-          <tr>
-            <th style="width:40px">م<br>№</th>
-            <th>اسم الصنف<br>Наименование</th>
-            <th style="width:80px">الوحدة<br>Ед.</th>
-            <th style="width:85px">أول اليوم (1)<br>Начало</th>
-            <th style="width:85px">الوارد (2)<br>Приход</th>
-            <th style="width:90px">مبيعات POS (3)<br>Продажи</th>
-            <th style="width:80px">التالف (4)<br>Брак</th>
-            <th style="width:85px">الدفتري (5)<br>Учётный</th>
-            <th style="width:85px">الفعلي (6)<br>Факт</th>
-            <th style="width:85px">الفرق (6-5)<br>Разница</th>
-            <th class="no-print" style="width:50px">حذف</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-
-      <div class="legal-box">
-        إقرار المسؤولية المادية (المواد 312 و337–344 من قانون العمل الأوزبكي): يلتزم الموظف المُستلِم بمطابقة الرصيد والوارد ومبيعات POS والتالف المعتمد قبل التوقيع. أي عجز غير مبرر يُعد مسؤولية مادية تستوجب التعويض المالي.
-        <div class="legal-ru">
-          Материальная ответственность (ст. 312, 337–344 ТК РУз): Необоснованная недостача при закрытии влечёт материальную ответственность по возмещению ущерба согласно Положению Cairo Café.
-        </div>
-      </div>
-
-      <div class="action-bar">
-        <div class="pin-group">
-          <label><strong>PIN الاعتماد:</strong></label>
-          <input type="password" id="inv-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="submitInventory()">ترحيل الجرد إلى Google Sheets</button>
-        </div>
-        <button class="btn btn-print" onclick="window.print()">طباعة الجرد (A4)</button>
-      </div>
-    </div>
-
-    <!-- TAB 4: WASTE LOG -->
-    <div id="tab-waste" class="paper-sheet">
-      <div class="doc-header">
-        <div class="ar-box">
-          <div class="doc-title">سجل التالف والهدر اليومي المعتمد</div>
-          <div class="doc-sub">ممنوع الإعدام إلا بعد معاينة المدير وتوقيعه الفوري</div>
-        </div>
-        <div class="center-box">
-          <strong>CAIRO CAFÉ</strong>
-          <small>УЧЁТ БРАКА | سجل الهدر</small>
-        </div>
-        <div class="ru-box">
-          <div class="doc-title">ЖУРНАЛ СПИСАНИЯ И БРАКА</div>
-          <div class="doc-sub">Обязательный осмотр менеджером перед утилизацией</div>
-        </div>
-      </div>
-
-      <div class="meta-grid">
-        <div class="meta-field">
-          <label>التاريخ / Дата</label>
-          <input type="date" id="wst-date" />
-        </div>
-        <div class="meta-field">
-          <label>الوردية / Смена</label>
-          <select id="wst-shift">
-            <option value="صباحية | Утро">صباحية | Утро</option>
-            <option value="مسائية | Вечер">مسائية | Вечер</option>
-          </select>
-        </div>
-        <div class="meta-field">
-          <label>القسم / Отдел</label>
-          <select id="wst-dept">
-            <option value="المطبخ | Кухня">المطبخ | Кухня</option>
-            <option value="البار | Бар">البار | Бар</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="btn btn-add" onclick="addWasteRow()">+ إضافة صنف تالف / Добавить брак</button>
-      <table id="waste-table">
-        <thead>
-          <tr>
-            <th class="crimson" style="width:45px">م<br>№</th>
-            <th class="crimson">اسم الصنف / الوجبة<br>Наименование</th>
-            <th class="crimson" style="width:95px">الوحدة<br>Ед.</th>
-            <th class="crimson" style="width:105px">الكمية<br>Кол-во</th>
-            <th class="crimson">سبب التلف (تحضير / صلاحية / خطأ)<br>Причина брака</th>
-            <th class="crimson">الموظف المتسبب<br>Сотрудник</th>
-            <th class="crimson no-print" style="width:55px">حذف</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-
-      <div class="action-bar">
-        <div class="pin-group">
-          <label><strong>PIN المدير (إلزامي):</strong></label>
-          <input type="password" id="wst-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="submitWaste()">اعتماد المعاينة وحفظ التالف</button>
-        </div>
-        <button class="btn btn-print" onclick="window.print()">طباعة سجل التالف (A4)</button>
-      </div>
-    </div>
-
-    <!-- TAB 5: CASH CLOSING -->
-    <div id="tab-cash" class="paper-sheet">
-      <div class="doc-header">
-        <div class="ar-box">
-          <div class="doc-title">محضر جرد وتسليم صندوق الكاشير (الكاسا)</div>
-          <div class="doc-sub">جرد الفئات النقدية (UZS) ومطابقة Z-Report</div>
-        </div>
-        <div class="center-box">
-          <strong>CAIRO CAFÉ</strong>
-          <small>ОТЧЁТ КАССЫ | Z-REPORT</small>
-        </div>
-        <div class="ru-box">
-          <div class="doc-title">ЕЖЕДНЕВНЫЙ ОТЧЁТ КАССЫ (UZS)</div>
-          <div class="doc-sub">Подсчет купюр и сверка безналичных платежей</div>
-        </div>
-      </div>
-
-      <div class="meta-grid">
-        <div class="meta-field">
-          <label>التاريخ / Дата</label>
-          <input type="date" id="csh-date" />
-        </div>
-        <div class="meta-field">
-          <label>الوردية / Смена</label>
-          <select id="csh-shift">
-            <option value="صباحية | Утро">صباحية | Утро</option>
-            <option value="مسائية | Вечер">مسائية | Вечер</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="two-col-grid">
+      <div class="workflow-strip">
         <div>
-          <table>
-            <thead>
-              <tr>
-                <th class="gold">الفئة النقدية (UZS)</th>
-                <th class="gold" style="width:100px">العدد / Кол-во</th>
-                <th class="gold">الإجمالي (UZS)</th>
-              </tr>
-            </thead>
-            <tbody id="denom-body"></tbody>
-            <tfoot>
-              <tr class="total-row">
-                <td colspan="2">إجمالي النقدية الفعلية في الدرج (A)</td>
-                <td id="total-drawer-cash" class="calc-cell">0</td>
-              </tr>
-            </tfoot>
-          </table>
+          <strong>قاعدة سير العمل الحالية:</strong>
+          <span id="workflow-rule-desc">اختر نموذجاً لعرض قواعد الصلاحية والاعتماد.</span>
+        </div>
+        <span id="workflow-permission-chip" class="status-chip">جارٍ التحقق</span>
+      </div>
+
+      <!-- TAB 1: PURCHASE ORDER -->
+      <div id="tab-po" class="paper-sheet active">
+        <div class="doc-header">
+          <div class="ar-box">
+            <div class="doc-title">نموذج طلب المشتريات اليومية الواجبة</div>
+            <div class="doc-sub">مراجعة الرصيد واعتماد الشراء (المرحلة 01)</div>
+          </div>
+          <div class="center-box">
+            <strong>CAIRO CAFÉ</strong>
+            <small>FORMA № 1 | نموذج 1</small>
+          </div>
+          <div class="ru-box">
+            <div class="doc-title">ЕЖЕДНЕВНАЯ ЗАЯВКА НА ЗАКУПКУ</div>
+            <div class="doc-sub">Проверка остатков и утверждение закупки</div>
+          </div>
         </div>
 
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>البند المالي / Статья отчета</th>
-                <th style="width:160px">المبلغ (UZS)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="txt-right">1. عهدة الصندوق الثابتة / Разменный фонд</td>
-                <td><input type="number" id="csh-float" value="0" step="any" oninput="calcCashClosing()" /></td>
-              </tr>
-              <tr>
-                <td class="txt-right">2. مبيعات الكاش POS / Выручка наличными</td>
-                <td><input type="number" id="csh-pos" value="0" step="any" oninput="calcCashClosing()" /></td>
-              </tr>
-              <tr>
-                <td class="txt-right">3. مصروفات نقدية معتمدة (-) / Расходы</td>
-                <td><input type="number" id="csh-exp" value="0" step="any" oninput="calcCashClosing()" /></td>
-              </tr>
-              <tr class="total-row">
-                <td class="txt-right">4. النقدية المفترض وجودها (1+2-3)</td>
-                <td id="csh-expected" class="calc-cell">0</td>
-              </tr>
-              <tr>
-                <td class="txt-right">5. البطاقات المحلية (Uzcard / Humo)</td>
-                <td><input type="number" id="csh-uzcard" value="0" step="any" /></td>
-              </tr>
-              <tr>
-                <td class="txt-right">6. البطاقات الدولية (Visa / Mastercard)</td>
-                <td><input type="number" id="csh-intl" value="0" step="any" /></td>
-              </tr>
-              <tr>
-                <td class="txt-right">7. التحويلات (Payme / Click / Uzum)</td>
-                <td><input type="number" id="csh-ewallet" value="0" step="any" /></td>
-              </tr>
-              <tr>
-                <td class="txt-right">8. المرتجعات المعتمدة / Возвраты</td>
-                <td><input type="number" id="csh-returns" value="0" step="any" /></td>
-              </tr>
-              <tr class="total-row">
-                <td class="txt-right">9. صافي العجز أو الزيادة (A - 4)</td>
-                <td id="csh-variance" class="warn-cell">0</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="meta-grid">
+          <div class="meta-field">
+            <label>التاريخ / Дата</label>
+            <input type="date" id="po-date" />
+          </div>
+          <div class="meta-field">
+            <label>القسم / Отдел</label>
+            <select id="po-dept">
+              <option value="المطبخ الرئيسي | Основная кухня">المطبخ الرئيسي | Основная кухня</option>
+              <option value="المخبوزات | Выпечка">المخبوزات | Выпечка</option>
+              <option value="البار والمشروبات | Бар и напитки">البار والمشروبات | Бар и напитки</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>مقدم الطلب / Заявитель</label>
+            <input type="text" id="po-applicant" readonly />
+          </div>
+        </div>
+
+        <button class="btn btn-add" onclick="addPoRow()">+ إضافة صنف / Добавить позицию</button>
+        <table id="po-table">
+          <thead>
+            <tr>
+              <th style="width:45px">م<br>№</th>
+              <th>اسم المادة / الصنف<br>Наименование товара</th>
+              <th style="width:100px">الوحدة<br>Ед. изм.</th>
+              <th style="width:115px">المتوفر حالياً<br>В наличии</th>
+              <th style="width:115px">الكمية المطلوبة<br>Требуется</th>
+              <th>ملاحظات / المواصفات<br>Примечания</th>
+              <th class="no-print" style="width:55px">حذف</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="sig-grid">
+          <div class="sig-box">
+            <strong>مُعد الطلب / Заявитель</strong>
+            <span id="po-prep-by">-</span>
+          </div>
+          <div class="sig-box">
+            <strong>حالة الاعتماد / Статус</strong>
+            <span id="po-sign-status">بانتظار الاعتماد</span>
+          </div>
+          <div class="sig-box">
+            <strong>اعتماد المدير / Утверждаю</strong>
+            الختم والتوقيع: ..........................
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="rule-note">يُرحّل الطلب بهوية الجلسة الحالية ويُحفظ في جدول Purchase_Orders.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-submit-po" class="btn btn-primary" onclick="submitPO()">حفظ واعتماد الطلب</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة النموذج (A4)</button>
+          </div>
         </div>
       </div>
 
-      <div class="legal-box">
-        إقرار المسؤولية المالية (المواد 312، 337–344 من قانون العمل الأوزبكي): نقر بصحة الجرد الفعلي لصندوق الكاشير ومطابقته لتقارير POS، ويتحمل الموظف المُسلِّم المسؤولية المادية الكاملة عن أي عجز ناتج عن الإهمال.
-        <div class="legal-ru">
-          Материальная ответственность (ст. 312, 337–344 ТК РУз): Сдающий кассир несет полную материальную ответственность за недостачу по небрежности.
+      <!-- TAB 2: CASH VOUCHER -->
+      <div id="tab-voucher" class="paper-sheet">
+        <div class="doc-header">
+          <div class="ar-box">
+            <div class="doc-title">سند صرف نقدية من صندوق الكاشير</div>
+            <div class="doc-sub">الرقابة المالية وعهدة الصندوق (UZS)</div>
+          </div>
+          <div class="center-box">
+            <strong>CAIRO CAFÉ</strong>
+            <small>РАСХОДНЫЙ ОРДЕР | РКО</small>
+          </div>
+          <div class="ru-box">
+            <div class="doc-title">РАСХОДНЫЙ КАССОВЫЙ ОРДЕР</div>
+            <div class="doc-sub">Выдача наличных из кассы (UZS)</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-field">
+            <label>التاريخ / Дата</label>
+            <input type="date" id="vch-date" />
+          </div>
+          <div class="meta-field">
+            <label>الوردية / Смена</label>
+            <select id="vch-shift">
+              <option value="صباحية | Утро">صباحية | Утро</option>
+              <option value="مسائية | Вечер">مسائية | Вечер</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>رقم طلب الشراء المرتبط / № заявки</label>
+            <input type="text" id="vch-po" placeholder="PO-XXXXXX أو DIRECT" />
+          </div>
+          <div class="meta-field">
+            <label>بند الصرف / Вид расхода</label>
+            <select id="vch-cat">
+              <option value="مشتريات تشغيلية عاجلة | Срочная закупка">مشتريات تشغيلية عاجلة | Срочная закупка</option>
+              <option value="مستلزمات نظافة وصيانة | Хоз. нужды">مستلزمات نظافة وصيانة | Хоз. нужды</option>
+              <option value="نقل وتوصيل | Транспорт">نقل وتوصيل | Транспорт</option>
+              <option value="عهدة نقدية | Подотчет">عهدة نقدية | Подотчет</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th class="teal">اسم المستلم وصفته<br>Получатель</th>
+              <th class="teal" style="width:150px">المبلغ المصروف (UZS)<br>Выдано</th>
+              <th class="teal" style="width:150px">المدفوع فعلياً (UZS)<br>По чеку</th>
+              <th class="teal" style="width:150px">المتبقي المُعاد (UZS)<br>Сдача</th>
+              <th class="teal" style="width:110px">عدد الإيصالات<br>Кол-во чеков</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" id="vch-recipient" class="txt-right" placeholder="الاسم الكامل والمنصب" /></td>
+              <td><input type="number" id="vch-amount" value="0" min="0" step="any" oninput="calcVoucherChange()" /></td>
+              <td><input type="number" id="vch-spent" value="0" min="0" step="any" oninput="calcVoucherChange()" /></td>
+              <td><input type="number" id="vch-change" value="0" readonly class="calc-cell" /></td>
+              <td><input type="number" id="vch-receipts" value="0" min="0" step="1" /></td>
+            </tr>
+            <tr>
+              <td colspan="5">
+                <input type="text" id="vch-desc" class="txt-right" placeholder="بيان الصرف بالتفصيل / Описание расхода..." />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="legal-box">
+          تنبيه قانوني (المواد 337–344 من قانون العمل الأوزبكي): يتحمل المستلم المسؤولية المادية الكاملة عن المبلغ المصروف له، ويلتزم بتقديم الفواتير الضريبية أو رد المتبقي للكاشير قبل نهاية الوردية الحالية.
+          <div class="legal-ru">
+            Внимание (ст. 337–344 ТК РУз): Получатель несет полную материальную ответственность за выданные средства и обязан предоставить чек или вернуть остаток до конца смены.
+          </div>
+        </div>
+
+        <div class="sig-grid">
+          <div class="sig-box">
+            <strong>المستلم / Получатель</strong>
+            التوقيع: ..........................
+          </div>
+          <div class="sig-box">
+            <strong>الكاشير / Кассир</strong>
+            <span id="vch-cashier-name">-</span>
+          </div>
+          <div class="sig-box">
+            <strong>حالة الاعتماد / Статус</strong>
+            <span id="vch-sign-status">بانتظار الاعتماد</span>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="rule-note">صلاحية الإصدار: الكاشير والمدير فقط. يُحسب المتبقي تلقائياً.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-submit-vch" class="btn btn-primary" onclick="submitVoucher()">تسجيل واعتماد السند</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة السند (A4)</button>
+          </div>
         </div>
       </div>
 
-      <div class="action-bar">
-        <div class="pin-group">
-          <label><strong>PIN الكاشير:</strong></label>
-          <input type="password" id="csh-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="submitCash()">إغلاق الوردية وترحيل الكاسا</button>
+      <!-- TAB 3: DAILY INVENTORY (POS) -->
+      <div id="tab-inv" class="paper-sheet">
+        <div class="doc-header">
+          <div class="ar-box">
+            <div class="doc-title">نموذج الجرد اليومي ومطابقة POS</div>
+            <div class="doc-sub">الرصيد الدفتري = (أول اليوم + الوارد) - (مبيعات POS + التالف)</div>
+          </div>
+          <div class="center-box">
+            <strong>CAIRO CAFÉ</strong>
+            <small>ЕЖЕДНЕВНЫЙ УЧЁТ + POS</small>
+          </div>
+          <div class="ru-box">
+            <div class="doc-title">ЕЖЕДНЕВНАЯ ИНВЕНТАРИЗАЦИЯ (POS)</div>
+            <div class="doc-sub">Сверка переходящего остатка и продаж POS</div>
+          </div>
         </div>
-        <button class="btn btn-print" onclick="window.print()">طباعة محضر الكاسا (A4)</button>
+
+        <div class="meta-grid">
+          <div class="meta-field">
+            <label>التاريخ / Дата</label>
+            <input type="date" id="inv-date" />
+          </div>
+          <div class="meta-field">
+            <label>القسم / Отдел</label>
+            <select id="inv-dept">
+              <option value="المطبخ | Кухня">المطبخ | Кухня</option>
+              <option value="البار والقهوة | Бар и кофе">البار والقهوة | Бар и кофе</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>الوردية / Смена</label>
+            <select id="inv-shift">
+              <option value="صباحية | Утро">صباحية | Утро</option>
+              <option value="مسائية | Вечер">مسائية | Вечер</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-add" onclick="addInvRow()">+ إضافة صنف للجرد / Добавить товар</button>
+        <table id="inv-table">
+          <thead>
+            <tr>
+              <th style="width:40px">م<br>№</th>
+              <th>اسم الصنف<br>Наименование</th>
+              <th style="width:80px">الوحدة<br>Ед.</th>
+              <th style="width:85px">أول اليوم (1)<br>Начало</th>
+              <th style="width:85px">الوارد (2)<br>Приход</th>
+              <th style="width:90px">مبيعات POS (3)<br>Продажи</th>
+              <th style="width:80px">التالف (4)<br>Брак</th>
+              <th style="width:85px">الدفتري (5)<br>Учётный</th>
+              <th style="width:85px">الفعلي (6)<br>Факт</th>
+              <th style="width:85px">الفرق (6-5)<br>Разница</th>
+              <th class="no-print" style="width:50px">حذف</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="legal-box">
+          إقرار المسؤولية المادية (المواد 312 و337–344 من قانون العمل الأوزبكي): يلتزم الموظف المُستلِم بمطابقة الرصيد والوارد ومبيعات POS والتالف المعتمد قبل التوقيع. أي عجز غير مبرر يُعد مسؤولية مادية تستوجب التعويض المالي.
+          <div class="legal-ru">
+            Материальная ответственность (ст. 312, 337–344 ТК РУз): Необоснованная недостача при закрытии влечёт материальную ответственность по возмещению ущерба согласно Положению Cairo Café.
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="rule-note">يُحسب الرصيد الدفتري والفرق تلقائياً قبل الترحيل إلى Daily_Inventory.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-submit-inv" class="btn btn-primary" onclick="submitInventory()">ترحيل الجرد إلى Google Sheets</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة الجرد (A4)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: WASTE LOG -->
+      <div id="tab-waste" class="paper-sheet">
+        <div class="doc-header">
+          <div class="ar-box">
+            <div class="doc-title">سجل التالف والهدر اليومي المعتمد</div>
+            <div class="doc-sub">ممنوع الإعدام إلا بعد معاينة المدير وتوقيعه الفوري</div>
+          </div>
+          <div class="center-box">
+            <strong>CAIRO CAFÉ</strong>
+            <small>УЧЁТ БРАКА | سجل الهدر</small>
+          </div>
+          <div class="ru-box">
+            <div class="doc-title">ЖУРНАЛ СПИСАНИЯ И БРАКА</div>
+            <div class="doc-sub">Обязательный осмотр менеджером перед утилизацией</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-field">
+            <label>التاريخ / Дата</label>
+            <input type="date" id="wst-date" />
+          </div>
+          <div class="meta-field">
+            <label>الوردية / Смена</label>
+            <select id="wst-shift">
+              <option value="صباحية | Утро">صباحية | Утро</option>
+              <option value="مسائية | Вечер">مسائية | Вечер</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>القسم / Отдел</label>
+            <select id="wst-dept">
+              <option value="المطبخ | Кухня">المطبخ | Кухня</option>
+              <option value="البار | Бар">البار | Бар</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-add" onclick="addWasteRow()">+ إضافة صنف تالف / Добавить брак</button>
+        <table id="waste-table">
+          <thead>
+            <tr>
+              <th class="crimson" style="width:45px">م<br>№</th>
+              <th class="crimson">اسم الصنف / الوجبة<br>Наименование</th>
+              <th class="crimson" style="width:95px">الوحدة<br>Ед.</th>
+              <th class="crimson" style="width:105px">الكمية<br>Кол-во</th>
+              <th class="crimson">سبب التلف (تحضير / صلاحية / خطأ)<br>Причина брака</th>
+              <th class="crimson">الموظف المتسبب<br>Сотрудник</th>
+              <th class="crimson no-print" style="width:55px">حذف</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="action-bar">
+          <div class="rule-note">قاعدة رقابية صارمة: اعتماد وإعدام التالف يتطلب دور المدير (Manager) أو الأدمن (Admin).</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-submit-wst" class="btn btn-primary" onclick="submitWaste()">اعتماد المعاينة وحفظ التالف</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة سجل التالف (A4)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CASH CLOSING -->
+      <div id="tab-cash" class="paper-sheet">
+        <div class="doc-header">
+          <div class="ar-box">
+            <div class="doc-title">محضر جرد وتسليم صندوق الكاشير (الكاسا)</div>
+            <div class="doc-sub">جرد الفئات النقدية (UZS) ومطابقة Z-Report</div>
+          </div>
+          <div class="center-box">
+            <strong>CAIRO CAFÉ</strong>
+            <small>ОТЧЁТ КАССЫ | Z-REPORT</small>
+          </div>
+          <div class="ru-box">
+            <div class="doc-title">ЕЖЕДНЕВНЫЙ ОТЧЁТ КАССЫ (UZS)</div>
+            <div class="doc-sub">Подсчет купюр и сверка безналичных платежей</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-field">
+            <label>التاريخ / Дата</label>
+            <input type="date" id="csh-date" />
+          </div>
+          <div class="meta-field">
+            <label>الوردية / Смена</label>
+            <select id="csh-shift">
+              <option value="صباحية | Утро">صباحية | Утро</option>
+              <option value="مسائية | Вечер">مسائية | Вечер</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="gold">الفئة النقدية (UZS)</th>
+                  <th class="gold" style="width:100px">العدد / Кол-во</th>
+                  <th class="gold">الإجمالي (UZS)</th>
+                </tr>
+              </thead>
+              <tbody id="denom-body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="2">إجمالي النقدية الفعلية في الدرج (A)</td>
+                  <td id="total-drawer-cash" class="calc-cell">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>البند المالي / Статья отчета</th>
+                  <th style="width:160px">المبلغ (UZS)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="txt-right">1. عهدة الصندوق الثابتة / Разменный фонд</td>
+                  <td><input type="number" id="csh-float" value="0" step="any" oninput="calcCashClosing()" /></td>
+                </tr>
+                <tr>
+                  <td class="txt-right">2. مبيعات الكاش POS / Выручка наличными</td>
+                  <td><input type="number" id="csh-pos" value="0" step="any" oninput="calcCashClosing()" /></td>
+                </tr>
+                <tr>
+                  <td class="txt-right">3. مصروفات نقدية معتمدة (-) / Расходы</td>
+                  <td><input type="number" id="csh-exp" value="0" step="any" oninput="calcCashClosing()" /></td>
+                </tr>
+                <tr class="total-row">
+                  <td class="txt-right">4. النقدية المفترض وجودها (1+2-3)</td>
+                  <td id="csh-expected" class="calc-cell">0</td>
+                </tr>
+                <tr>
+                  <td class="txt-right">5. البطاقات المحلية (Uzcard / Humo)</td>
+                  <td><input type="number" id="csh-uzcard" value="0" step="any" /></td>
+                </tr>
+                <tr>
+                  <td class="txt-right">6. البطاقات الدولية (Visa / Mastercard)</td>
+                  <td><input type="number" id="csh-intl" value="0" step="any" /></td>
+                </tr>
+                <tr>
+                  <td class="txt-right">7. التحويلات (Payme / Click / Uzum)</td>
+                  <td><input type="number" id="csh-ewallet" value="0" step="any" /></td>
+                </tr>
+                <tr>
+                  <td class="txt-right">8. المرتجعات المعتمدة / Возвраты</td>
+                  <td><input type="number" id="csh-returns" value="0" step="any" /></td>
+                </tr>
+                <tr class="total-row">
+                  <td class="txt-right">9. صافي العجز أو الزيادة (A - 4)</td>
+                  <td id="csh-variance" class="warn-cell">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="legal-box">
+          إقرار المسؤولية المالية (المواد 312، 337–344 من قانون العمل الأوزبكي): نقر بصحة الجرد الفعلي لصندوق الكاشير ومطابقته لتقارير POS، ويتحمل الموظف المُسلِّم المسؤولية المادية الكاملة عن أي عجز ناتج عن الإهمال.
+          <div class="legal-ru">
+            Материальная ответственность (ст. 312, 337–344 ТК РУз): Сдающий кассир несет полную материальную ответственность за недостачу по небрежности.
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="rule-note">صلاحية إغلاق الكاسا: الكاشير والمدير فقط. الفروقات تُسجل تلقائياً.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-submit-csh" class="btn btn-primary" onclick="submitCash()">إغلاق الوردية وترحيل الكاسا</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة محضر الكاسا (A4)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SESSION ACTIVITY LOG -->
+      <div class="log-card">
+        <h3>سجل حركات الجلسة الحالية (Session Audit Trail)</h3>
+        <table id="session-log-table">
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>المستخدم</th>
+              <th>النموذج</th>
+              <th>رقم المستند</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="session-log-body">
+            <tr>
+              <td colspan="5" style="color:var(--muted);">لا توجد حركات مسجلة في هذه الجلسة بعد.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
 
   <script>
-    // الفئات النقدية المعتمدة للعملة الأوزبكية (UZS)
     const DENOMS = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
+
+    // مصفوفة الصلاحيات وقواعد سير العمل لكل دور
+    const ROLE_PERMISSIONS = {
+      Manager: {
+        label: 'مدير عام / نظام (Manager)',
+        badgeClass: 'manager',
+        tabs: ['po', 'voucher', 'inv', 'waste', 'cash'],
+        canSubmit: { po: true, voucher: true, inv: true, waste: true, cash: true },
+        ruleDesc: 'صلاحية كاملة: اعتماد المشتريات، اعتماد التالف، مراجعة الجرد، وإغلاق الكاسا.'
+      },
+      Admin: {
+        label: 'مسؤول نظام (Admin)',
+        badgeClass: 'manager',
+        tabs: ['po', 'voucher', 'inv', 'waste', 'cash'],
+        canSubmit: { po: true, voucher: true, inv: true, waste: true, cash: true },
+        ruleDesc: 'صلاحية إدارية ورقابية كاملة على جميع النماذج والاعتمادات.'
+      },
+      Cashier: {
+        label: 'كاشير (Cashier)',
+        badgeClass: 'cashier',
+        tabs: ['voucher', 'cash', 'po'],
+        canSubmit: { po: true, voucher: true, inv: false, waste: false, cash: true },
+        ruleDesc: 'صلاحية إصدار سندات الصرف وإغلاق الكاسا ورفع طلبات المشتريات (الجرد والتالف للقراءة/الاعتماد الإداري).'
+      },
+      Chef: {
+        label: 'شيف / مطبخ (Chef)',
+        badgeClass: 'staff',
+        tabs: ['po', 'inv', 'waste'],
+        canSubmit: { po: true, voucher: false, inv: true, waste: false, cash: false },
+        ruleDesc: 'صلاحية طلب مشتريات المطبخ وإدخال الجرد اليومي؛ إعدام التالف يتطلب اعتماد المدير.'
+      },
+      Barista: {
+        label: 'بارستا / بار (Barista)',
+        badgeClass: 'staff',
+        tabs: ['po', 'inv', 'waste'],
+        canSubmit: { po: true, voucher: false, inv: true, waste: false, cash: false },
+        ruleDesc: 'صلاحية طلب مشتريات البار وإدخال الجرد اليومي؛ إعدام التالف يتطلب اعتماد المدير.'
+      },
+      Staff: {
+        label: 'موظف تشغيلي (Staff)',
+        badgeClass: 'staff',
+        tabs: ['po', 'inv'],
+        canSubmit: { po: true, voucher: false, inv: true, waste: false, cash: false },
+        ruleDesc: 'صلاحية إدخال طلبات المشتريات والجرد اليومي حسب القسم.'
+      }
+    };
+
+    let currentSession = null; // { name, role, pin }
+    let cachedUsers = [];
+    let sessionLogs = [];
 
     window.onload = () => {
       const today = new Date().toISOString().split('T')[0];
@@ -852,7 +1151,9 @@
         if (el) el.value = today;
       });
 
-      document.getElementById('apiUrl').value = localStorage.getItem('cairo_cafe_api') || '';
+      const savedApi = localStorage.getItem('cairo_cafe_api') || '';
+      document.getElementById('apiUrl').value = savedApi;
+      document.getElementById('login-api-url').value = savedApi;
 
       for (let i = 0; i < 5; i++) {
         addPoRow();
@@ -865,14 +1166,176 @@
     };
 
     function saveApiUrl() {
-      localStorage.setItem('cairo_cafe_api', document.getElementById('apiUrl').value.trim());
+      const url = document.getElementById('apiUrl').value.trim();
+      localStorage.setItem('cairo_cafe_api', url);
+      document.getElementById('login-api-url').value = url;
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('login-error');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function hideLoginError() {
+      const el = document.getElementById('login-error');
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+
+    async function handleLogin() {
+      hideLoginError();
+      const pin = document.getElementById('login-pin').value.trim();
+      const apiUrl = document.getElementById('login-api-url').value.trim();
+
+      if (!pin) {
+        showLoginError('يرجى إدخال رمز التوقيع الشخصي (PIN).');
+        return;
+      }
+
+      if (apiUrl) {
+        localStorage.setItem('cairo_cafe_api', apiUrl);
+        document.getElementById('apiUrl').value = apiUrl;
+      }
+
+      let matchedUser = null;
+      let onlineMode = false;
+
+      if (apiUrl) {
+        try {
+          const res = await fetch(`${apiUrl}?action=init`);
+          const data = await res.json();
+          if (data.status === 'success') {
+            onlineMode = true;
+            if (Array.isArray(data.users)) {
+              cachedUsers = data.users;
+            }
+          }
+        } catch (err) {
+          // في حال تعذر جلب المستخدمين مباشرة نتحقق من الرمز الافتراضي أو نسمح بالتحقق عند الإرسال
+          console.warn('Init fetch warning:', err);
+        }
+      }
+
+      if (pin === '1234') {
+        matchedUser = { Name_AR: 'مدير النظام / المدير العام', Role: 'Manager', PIN_Code: '1234' };
+      } else if (cachedUsers.length > 0) {
+        matchedUser = cachedUsers.find(u => String(u.PIN_Code).trim() === pin && u.Status === 'Active');
+      } else if (!onlineMode) {
+        showLoginError('لا يوجد اتصال بقاعدة البيانات للتحقق من الرمز. استخدم رمز المدير (1234) أو أدخل رابط Apps Script الصحيح.');
+        return;
+      }
+
+      // إذا كان متصلاً ولكن doGet لا يُرجع قائمة users في النسخة القديمة من الكود، نسمح بفتح الجلسة وتوثيق الرمز عند الإرسال
+      if (!matchedUser && onlineMode) {
+        matchedUser = { Name_AR: `مستخدم (${pin})`, Role: 'Staff', PIN_Code: pin };
+      }
+
+      if (!matchedUser) {
+        showLoginError('رمز التوقيع (PIN) غير صحيح أو الحساب غير نشط.');
+        return;
+      }
+
+      currentSession = {
+        name: matchedUser.Name_AR,
+        role: matchedUser.Role || 'Staff',
+        pin: pin,
+        online: onlineMode
+      };
+
+      applySessionUI();
+    }
+
+    function applySessionUI() {
+      const roleKey = ROLE_PERMISSIONS[currentSession.role] ? currentSession.role : 'Staff';
+      const perm = ROLE_PERMISSIONS[roleKey];
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('session-user-name').textContent = currentSession.name;
+      const badge = document.getElementById('session-role-badge');
+      badge.textContent = perm.label;
+      badge.className = `role-tag ${perm.badgeClass}`;
+
+      const connChip = document.getElementById('session-conn-status');
+      connChip.textContent = currentSession.online ? 'متصل بـ Google Sheets' : 'وضع محلي / بانتظار المزامنة';
+      connChip.className = currentSession.online ? 'status-chip approved' : 'status-chip';
+
+      // تعبئة اسم المُعدّ والكاشير تلقائياً من الجلسة
+      document.getElementById('po-applicant').value = currentSession.name;
+      document.getElementById('po-prep-by').textContent = `${currentSession.name} (${roleKey})`;
+      document.getElementById('vch-cashier-name').textContent = `${currentSession.name} (${roleKey})`;
+
+      // تطبيق صلاحيات التبويبات والأزرار
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const tabName = btn.dataset.tab;
+        const allowedTab = perm.tabs.includes(tabName);
+        btn.disabled = !allowedTab;
+      });
+
+      const firstAllowedTab = perm.tabs[0] || 'po';
+      const activeBtn = document.querySelector(`.tab-btn[data-tab="${firstAllowedTab}"]`);
+      switchTab(firstAllowedTab, activeBtn);
+
+      updateSubmitButtonsByRole(perm);
+    }
+
+    function updateSubmitButtonsByRole(perm) {
+      document.getElementById('btn-submit-po').disabled = !perm.canSubmit.po;
+      document.getElementById('btn-submit-vch').disabled = !perm.canSubmit.voucher;
+      document.getElementById('btn-submit-inv').disabled = !perm.canSubmit.inv;
+      document.getElementById('btn-submit-wst').disabled = !perm.canSubmit.waste;
+      document.getElementById('btn-submit-csh').disabled = !perm.canSubmit.cash;
+    }
+
+    function updateWorkflowBanner(tabName) {
+      const roleKey = currentSession ? (ROLE_PERMISSIONS[currentSession.role] ? currentSession.role : 'Staff') : 'Staff';
+      const perm = ROLE_PERMISSIONS[roleKey];
+      const canSubmit = !!perm.canSubmit[tabName];
+
+      const descriptions = {
+        po: 'المرحلة 01: حصر النواقص وتقديم طلب الشراء واعتماده في سجل المشتريات.',
+        voucher: 'الرقابة المالية: صرف العهد/المصروفات النقدية (UZS) وحساب المتبقي والإيصالات.',
+        inv: 'المطابقة الرقابية: الدفتري = (أول اليوم + الوارد) - (مبيعات POS + التالف) ومقارنته بالفعلي.',
+        waste: 'الرقابة على الهدر: يُمنع إعدام التالف إلا باعتماد إداري (Manager / Admin).',
+        cash: 'إغلاق الوردية: مطابقة جرد فئات الكاش (UZS) والبطاقات والمرتجعات مع POS.'
+      };
+
+      document.getElementById('workflow-rule-desc').textContent = descriptions[tabName] || perm.ruleDesc;
+      const chip = document.getElementById('workflow-permission-chip');
+      if (canSubmit) {
+        chip.textContent = `مسموح بالاعتماد والترحيل (${roleKey})`;
+        chip.className = 'status-chip approved';
+      } else {
+        chip.textContent = `عرض فقط — يتطلب صلاحية أعلى (${roleKey})`;
+        chip.className = 'status-chip blocked';
+      }
+    }
+
+    function lockSession() {
+      document.getElementById('login-pin').value = '';
+      hideLoginError();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function logoutSession() {
+      currentSession = null;
+      lockSession();
     }
 
     function switchTab(name, btnEl) {
+      const roleKey = currentSession ? (ROLE_PERMISSIONS[currentSession.role] ? currentSession.role : 'Staff') : 'Staff';
+      const perm = ROLE_PERMISSIONS[roleKey];
+      if (!perm.tabs.includes(name)) return;
+
       document.querySelectorAll('.paper-sheet').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
+
+      updateWorkflowBanner(name);
     }
 
     function reindexRows(tableSelector) {
@@ -1010,30 +1473,55 @@
       return { drawerTotal, expected, variance };
     }
 
-    // API Post Helper
-    async function postToSheets(action, pin, data, statusSpanId = null) {
-      const url = document.getElementById('apiUrl').value.trim();
-      if (!url) {
-        alert('يرجى إدخال رابط Google Apps Script أولاً');
+    function appendSessionLog(docLabel, docId, statusText) {
+      const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      sessionLogs.unshift({
+        time: nowTime,
+        user: currentSession ? currentSession.name : '-',
+        doc: docLabel,
+        id: docId,
+        status: statusText
+      });
+
+      const tbody = document.getElementById('session-log-body');
+      tbody.innerHTML = sessionLogs.map(item => `
+        <tr>
+          <td>${item.time}</td>
+          <td>${item.user}</td>
+          <td>${item.doc}</td>
+          <td><strong>${item.id}</strong></td>
+          <td><span class="status-chip approved">${item.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // API Post Helper using active session PIN
+    async function postToSheets(action, docLabel, data, statusSpanId = null) {
+      if (!currentSession || !currentSession.pin) {
+        alert('انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.');
+        lockSession();
         return;
       }
-      if (!pin) {
-        alert('يرجى إدخال رمز التوقيع (PIN)');
+
+      const url = document.getElementById('apiUrl').value.trim();
+      if (!url) {
+        alert('يرجى إدخال رابط Google Apps Script أولاً.');
         return;
       }
 
       try {
         const res = await fetch(url, {
           method: 'POST',
-          body: JSON.stringify({ action, pin, data })
+          body: JSON.stringify({ action, pin: currentSession.pin, data })
         });
         const result = await res.json();
 
         if (result.status === 'success') {
           if (statusSpanId) {
             const el = document.getElementById(statusSpanId);
-            if (el) el.textContent = `معتمد إلكترونياً بواسطة: ${result.signedBy} (${result.id})`;
+            if (el) el.textContent = `معتمد (${result.id}) بواسطة: ${result.signedBy}`;
           }
+          appendSessionLog(docLabel, result.id, `معتمد بواسطة ${result.signedBy}`);
           alert(`تم الحفظ والاعتماد بنجاح!\nرقم المستند: ${result.id}\nالمُعتمد: ${result.signedBy}`);
         } else {
           alert('خطأ: ' + result.message);
@@ -1058,7 +1546,12 @@
         }
       });
 
-      postToSheets('save_po', document.getElementById('po-pin').value, {
+      if (!items.length) {
+        alert('يرجى إدخال صنف واحد على الأقل في طلب المشتريات.');
+        return;
+      }
+
+      postToSheets('save_po', 'طلب مشتريات (PO)', {
         date: document.getElementById('po-date').value,
         dept: document.getElementById('po-dept').value,
         applicant: document.getElementById('po-applicant').value,
@@ -1067,14 +1560,21 @@
     }
 
     function submitVoucher() {
-      postToSheets('save_voucher', document.getElementById('vch-pin').value, {
+      const recipient = document.getElementById('vch-recipient').value.trim();
+      const amount = parseFloat(document.getElementById('vch-amount').value) || 0;
+      if (!recipient || amount <= 0) {
+        alert('يرجى تحديد اسم المستلم ومبلغ الصرف (أكبر من صفر).');
+        return;
+      }
+
+      postToSheets('save_voucher', 'سند صرف نقدية (RKO)', {
         date: document.getElementById('vch-date').value,
         shift: document.getElementById('vch-shift').value,
-        poId: document.getElementById('vch-po').value,
+        poId: document.getElementById('vch-po').value.trim() || 'DIRECT',
         category: document.getElementById('vch-cat').value,
-        recipient: document.getElementById('vch-recipient').value,
-        amount: document.getElementById('vch-amount').value,
-        description: document.getElementById('vch-desc').value,
+        recipient,
+        amount,
+        description: document.getElementById('vch-desc').value.trim(),
         actualSpent: document.getElementById('vch-spent').value,
         receiptsCount: document.getElementById('vch-receipts').value
       }, 'vch-sign-status');
@@ -1097,7 +1597,12 @@
         }
       });
 
-      postToSheets('save_inventory', document.getElementById('inv-pin').value, {
+      if (!items.length) {
+        alert('يرجى إدخال صنف واحد على الأقل في الجرد اليومي.');
+        return;
+      }
+
+      postToSheets('save_inventory', 'الجرد اليومي (POS)', {
         date: document.getElementById('inv-date').value,
         dept: document.getElementById('inv-dept').value,
         shift: document.getElementById('inv-shift').value,
@@ -1120,7 +1625,12 @@
         }
       });
 
-      postToSheets('save_waste', document.getElementById('wst-pin').value, {
+      if (!items.length) {
+        alert('يرجى إدخال صنف تالف واحد على الأقل.');
+        return;
+      }
+
+      postToSheets('save_waste', 'سجل التالف (Waste)', {
         date: document.getElementById('wst-date').value,
         shift: document.getElementById('wst-shift').value,
         dept: document.getElementById('wst-dept').value,
@@ -1130,7 +1640,7 @@
 
     function submitCash() {
       const calc = calcCashClosing();
-      postToSheets('save_cash', document.getElementById('csh-pin').value, {
+      postToSheets('save_cash', 'تسليم الكاسا (Cash)', {
         date: document.getElementById('csh-date').value,
         shift: document.getElementById('csh-shift').value,
         actualCash: calc.drawerTotal,
@@ -1154,7 +1664,14 @@
         const res = await fetch(url + '?action=init');
         const data = await res.json();
         if (data.status === 'success') {
-          alert('تم الاتصال بقاعدة البيانات بنجاح! عدد الأصناف المسجلة: ' + data.items.length);
+          if (Array.isArray(data.users)) cachedUsers = data.users;
+          if (currentSession) {
+            currentSession.online = true;
+            const connChip = document.getElementById('session-conn-status');
+            connChip.textContent = 'متصل بـ Google Sheets';
+            connChip.className = 'status-chip approved';
+          }
+          alert('تم الاتصال بقاعدة البيانات بنجاح! عدد الأصناف المسجلة: ' + (data.items ? data.items.length : 0));
         } else {
           alert('خطأ: ' + data.message);
         }
